@@ -102,13 +102,25 @@ def test_taking_crown_wins():
     assert s.status == "won"
 
 
-def test_play_turn_limits_actions_and_stops_on_failure():
+def test_play_turn_continues_after_a_failed_action():
     s = new_game()
-    facts = play_turn(s, [{"action": "take", "target": "lantern"},
-                          {"action": "move", "target": "north"},
-                          {"action": "move", "target": "east"}])
-    assert len(facts) == 2  # third action skipped after the locked gate
-    assert s.turn == 1 and s.room == "entrance"
+    facts = play_turn(s, [{"action": "move", "target": "south"},
+                          {"action": "take", "target": "lantern"}])
+    assert len(facts) == 2 and not facts[0]["ok"] and facts[1]["ok"]
+    assert "lantern" in s.inventory  # the failed move did not cancel the take
+
+
+def test_play_turn_limits_to_three_actions():
+    s = new_game()
+    facts = play_turn(s, [{"action": "look"}] * 5)
+    assert len(facts) == 3 and s.turn == 1
+
+
+def test_play_turn_stops_when_game_is_won():
+    s = new_game()
+    s.room = "vault"
+    facts = play_turn(s, [{"action": "take", "target": "crown"}, {"action": "look"}])
+    assert len(facts) == 1 and s.status == "won"
 
 
 def test_turn_limit_ends_game():

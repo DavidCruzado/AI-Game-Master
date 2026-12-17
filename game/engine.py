@@ -194,8 +194,8 @@ def play_turn(state, actions):
     for action in (actions or [{"action": "unknown"}])[:MAX_ACTIONS_PER_TURN]:
         f = apply_action(state, action)
         facts.append(f)
-        if state.status != "playing" or not f["ok"]:
-            break  # stop on game end or the first failed action
+        if state.status != "playing":
+            break  # stop as soon as the game is won or lost
     if state.status == "playing" and state.turn >= state.max_turns:
         state.status = "lost"
         facts.append(fact(False, "The crypt floods. You ran out of time. Game over.", "none"))
