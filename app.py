@@ -10,8 +10,22 @@ from game import ai_parser, engine, narrator
 
 MAX_INPUT_CHARS = 300
 LOG_FILE = os.path.join("logs", "turns.jsonl")
-INTRO = ("Welcome to THE SUNKEN CRYPT. Somewhere below lies the drowned king's crown. "
+INTRO = ("You stand before the Queen's crypt, the last place the lost treasure was ever seen. "
          "Type what you want to do, in your own words.")
+EXPOSITION = ("*You are a treasure hunter, drawn to a rain-soaked crypt by the legend of the Queen's "
+              "lost treasure: a crown said to rest somewhere in the vault below. Many have tried to "
+              "claim it. None came back alive. Will you be the one to find it?*")
+HOW_TO_PLAY = """### How to play
+Type in your own words. The Game Master understands things like:
+- **Look around**: *"what's here?"*, *"look"*
+- **Move**: *"go north"*, *"head east"*, *"run back south"*
+- **Take items**: *"pick up the lantern"*, *"grab the key"*
+- **Use items**: *"drink the potion"*, *"use the key"*
+- **Fight**: *"attack the skeleton"*, *"swing my sword"*
+- **Check your bag**: *"what am I carrying?"*
+
+You can chain up to 3 actions: *"take the key and go west"*.
+Stuck? Type **help**."""
 
 
 def log_turn(record):
@@ -63,8 +77,7 @@ def take_turn(player_text, state, history, chat):
 def build_ui():
     """Lay out the Gradio interface and connect the events."""
     with gr.Blocks(title="AI Game Master") as demo:
-        gr.Markdown("# 🗝️ AI Game Master: The Sunken Crypt\n"
-                    "The AI narrates. The code enforces the rules.")
+        gr.Markdown("# 🗝️ AI Game Master\n## The Lost Treasure\n" + EXPOSITION)
         state = gr.State()
         history = gr.State([])
         with gr.Row():
@@ -77,6 +90,8 @@ def build_ui():
                     reset = gr.Button("New game")
             with gr.Column(scale=1):
                 status = gr.Textbox(label="Game state (from code, not AI)", lines=6, interactive=False)
+                with gr.Accordion("How to play", open=True):
+                    gr.Markdown(HOW_TO_PLAY)
                 with gr.Accordion("Last turn trace (parser -> engine -> narrator)", open=False):
                     trace = gr.Code(language="json", label="Trace")
         outputs = [state, history, chat, status, trace, box]

@@ -1,9 +1,9 @@
-"""World data for The Sunken Crypt: rooms, items and enemies as plain data (no logic)."""
+"""World data for The Lost Treasure: rooms, items and enemies as plain data (no logic)."""
 
 import copy
 
 START_ROOM = "entrance"
-GOAL_ITEM = "crown"
+GOAL_ITEM = "queen's crown"
 PLAYER_MAX_HP = 10
 MAX_TURNS = 40
 
@@ -45,9 +45,10 @@ ROOMS = {
         "dark": True,
     },
     "vault": {
-        "name": "Royal Vault",
-        "description": "Gold dust glitters on every surface. On a stone plinth rests a crown.",
-        "items": ["crown"],
+        "name": "Queen's Vault",
+        "description": "Gold dust glitters on every surface. On a stone plinth rests the Queen's crown, "
+                       "the lost treasure itself.",
+        "items": ["queen's crown"],
         "exits": {"south": "hall"},
         "locked": {},
         "dark": False,

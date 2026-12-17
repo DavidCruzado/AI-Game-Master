@@ -2,7 +2,7 @@
 
 ![tests](https://github.com/DavidCruzado/AI-Game-Master/actions/workflows/tests.yml/badge.svg)
 
-A browser-based text adventure, *The Sunken Crypt*, where an AI Game Master understands what you
+A browser-based text adventure, *The Lost Treasure*, where an AI Game Master understands what you
 type in plain English and narrates the story, while Python code enforces the rules and game state.
 It is for players who want a reactive, story-driven game, and for developers who want an example of
 making an AI application reliable by separating **language** (AI) from **logic** (code).
