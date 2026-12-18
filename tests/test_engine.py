@@ -146,3 +146,23 @@ def test_full_winning_playthrough():
     for a, t in script:
         play_turn(s, [{"action": a, "target": t}])
     assert s.status == "won"
+
+
+def test_game_remembers_visited_rooms():
+    s = new_game()
+    assert s.visited == ["entrance"]
+    first = act(s, "move", "east")
+    assert "first time" in first["text"] and s.visited == ["entrance", "garden"]
+    back = act(s, "move", "west")
+    assert "return" in back["text"] and s.visited == ["entrance", "garden"]
+
+
+def test_journal_records_actions_and_role_play():
+    s = new_game()
+    play_turn(s, [{"action": "unknown", "target": "danced in the rain"},
+                  {"action": "take", "target": "lantern"},
+                  {"action": "move", "target": "north"}])
+    assert len(s.journal) == 3
+    assert "danced in the rain" in s.journal[0] and "role-play" in s.journal[0]
+    assert "take lantern (done)" in s.journal[1]
+    assert "failed" in s.journal[2]

@@ -22,6 +22,8 @@ class GameState:
     turn: int = 0
     max_turns: int = world.MAX_TURNS
     status: str = "playing"  # "playing", "won" or "lost"
+    visited: list = field(default_factory=lambda: [world.START_ROOM])  # rooms the player has seen
+    journal: list = field(default_factory=list)  # short log of everything the player has done
 
 
 def new_game():
@@ -99,7 +101,13 @@ def do_move(state, target):
         del room["locked"][direction]
         unlocked_text = f"You unlock the way {direction} with the {key}. "
     state.room = room["exits"][direction]
-    return fact(True, unlocked_text + "You go " + direction + ". " + describe_room(state), "move", direction)
+    if state.room in state.visited:
+        arrival = "You return to a place you have been before. "
+    else:
+        state.visited.append(state.room)
+        arrival = "You enter this place for the first time. "
+    return fact(True, unlocked_text + "You go " + direction + ". " + arrival + describe_room(state),
+                "move", direction)
 
 
 def do_take(state, target):
@@ -185,6 +193,23 @@ def apply_action(state, action):
     return handler(state, target)
 
 
+JOURNAL_LIMIT = 30  # how many recent journal entries are shown to the narrator
+
+
+def journal_entry(turn, action, f):
+    """Summarise one action and its result as a short journal line, e.g. 'Turn 3: take lantern (done)'."""
+    name, target = action.get("action", "unknown"), str(action.get("target", "") or "")[:50]
+    if f["action"] == "unknown" or name == "unknown":
+        return f"Turn {turn}: {target or 'did something unusual'} (role-play, not a game action)"
+    result = "done" if f["ok"] else "failed: " + f["text"][:60]
+    return f"Turn {turn}: {name} {target}".rstrip() + f" ({result})"
+
+
+def journal_text(state, limit=JOURNAL_LIMIT):
+    """Return the most recent journal entries as text (the game's long-term memory)."""
+    return "\n".join(state.journal[-limit:]) if state.journal else "(nothing yet)"
+
+
 def play_turn(state, actions):
     """Apply up to MAX_ACTIONS_PER_TURN actions for one player turn and return the facts."""
     if state.status != "playing":
@@ -194,6 +219,7 @@ def play_turn(state, actions):
     for action in (actions or [{"action": "unknown"}])[:MAX_ACTIONS_PER_TURN]:
         f = apply_action(state, action)
         facts.append(f)
+        state.journal.append(journal_entry(state.turn, action, f))
         if state.status != "playing":
             break  # stop as soon as the game is won or lost
     if state.status == "playing" and state.turn >= state.max_turns:
@@ -207,4 +233,5 @@ def status_panel(state):
     room = state.rooms[state.room]["name"]
     items = ", ".join(state.inventory) if state.inventory else "(empty)"
     return (f"Room: {room}\nHP: {state.hp}/{state.max_hp}\nInventory: {items}\n"
+            f"Explored: {len(state.visited)}/{len(state.rooms)} rooms\n"
             f"Turn: {state.turn}/{state.max_turns}\nStatus: {state.status}")

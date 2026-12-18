@@ -16,6 +16,7 @@ def plain_text(facts):
 def narrate(player_text, facts, state, history):
     """Return (narration, source) for this turn's facts."""
     prompt = (
+        f"JOURNAL (everything the player has done so far):\n{engine.journal_text(state)}\n"
         f"RECENT STORY: {json.dumps(history[-HISTORY_TURNS:])}\n"
         f"PLAYER SAID: {player_text}\n"
         f"FACTS: {json.dumps(facts)}\n"

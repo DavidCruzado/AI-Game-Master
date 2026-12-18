@@ -43,7 +43,7 @@ def start_game():
     state = engine.new_game()
     opening = INTRO + "\n\n" + engine.describe_room(state)
     chat = [{"role": "assistant", "content": opening}]
-    return state, [opening], chat, engine.status_panel(state), "", ""
+    return state, [opening], chat, engine.status_panel(state), "", "", engine.journal_text(state)
 
 
 def take_turn(player_text, state, history, chat):
@@ -51,7 +51,7 @@ def take_turn(player_text, state, history, chat):
     player_text = (player_text or "").strip()[:MAX_INPUT_CHARS]
     if not player_text:
         chat = chat + [{"role": "assistant", "content": "The crypt waits for you to act. (Type a command.)"}]
-        return state, history, chat, engine.status_panel(state), "", ""
+        return state, history, chat, engine.status_panel(state), "", "", engine.journal_text(state)
 
     try:
         actions, parser_source = ai_parser.parse(player_text, state)
@@ -71,7 +71,8 @@ def take_turn(player_text, state, history, chat):
     trace = {"turn": state.turn, "parser": parser_source, "actions": actions,
              "facts": [f["text"] for f in facts], "narrator": narrator_source}
     log_turn({"time": time.strftime("%Y-%m-%d %H:%M:%S"), "input": player_text, **trace})
-    return state, history, chat, engine.status_panel(state), json.dumps(trace, indent=2), ""
+    return (state, history, chat, engine.status_panel(state), json.dumps(trace, indent=2), "",
+            engine.journal_text(state))
 
 
 def build_ui():
@@ -89,12 +90,14 @@ def build_ui():
                     send = gr.Button("Act", variant="primary")
                     reset = gr.Button("New game")
             with gr.Column(scale=1):
-                status = gr.Textbox(label="Game state (from code, not AI)", lines=6, interactive=False)
+                status = gr.Textbox(label="Game state (from code, not AI)", lines=7, interactive=False)
+                with gr.Accordion("Adventure journal (the game's memory)", open=False):
+                    journal = gr.Textbox(lines=8, max_lines=12, interactive=False, show_label=False)
                 with gr.Accordion("How to play", open=True):
                     gr.Markdown(HOW_TO_PLAY)
                 with gr.Accordion("Last turn trace (parser -> engine -> narrator)", open=False):
                     trace = gr.Code(language="json", label="Trace")
-        outputs = [state, history, chat, status, trace, box]
+        outputs = [state, history, chat, status, trace, box, journal]
         send.click(take_turn, [box, state, history, chat], outputs)
         box.submit(take_turn, [box, state, history, chat], outputs)
         reset.click(start_game, None, outputs)

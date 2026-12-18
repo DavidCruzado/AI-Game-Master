@@ -37,7 +37,8 @@ def validate_actions(data):
 
 def parse(text, state):
     """Return (actions, source). Uses the AI first; falls back to the keyword parser."""
-    prompt = f"CONTEXT: {build_context(state)}\nPLAYER: {text}"
+    recent = engine.journal_text(state, limit=3)  # lets the parser resolve "go back", "the gloom", etc.
+    prompt = f"CONTEXT: {build_context(state)}\nRECENT ACTIONS:\n{recent}\nPLAYER: {text}"
     try:
         raw, provider = llm.generate(PARSER_SYSTEM_PROMPT, prompt, temperature=0.0, json_mode=True)
         actions = validate_actions(json.loads(raw))
