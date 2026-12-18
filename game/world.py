@@ -1,6 +1,21 @@
-"""World data for The Lost Treasure: rooms, items and enemies as plain data (no logic)."""
+"""Story data for The Lost Treasure: story text, rooms, items and enemies as plain data (no logic).
+
+The engine, parser and narrator are generic. To make a different adventure, write a new version
+of this file: the rules code does not change.
+"""
 
 import copy
+
+# ---- Story: shown to the player and given to the narrator as its setting and tone ----
+STORY_TITLE = "The Lost Treasure"
+STORY_PREMISE = ("A dark-fantasy adventure. The player is a treasure hunter searching a rain-soaked "
+                 "crypt for the Queen's lost treasure, a crown that many have sought and none "
+                 "returned from. Tone: atmospheric and slightly ominous.")
+STORY_EXPOSITION = ("*You are a treasure hunter, drawn to a rain-soaked crypt by the legend of the "
+                    "Queen's lost treasure: a crown said to rest somewhere in the vault below. Many "
+                    "have tried to claim it. None came back alive. Will you be the one to find it?*")
+STORY_INTRO = ("You stand before the Queen's crypt, the last place the lost treasure was ever seen. "
+               "Type what you want to do, in your own words.")
 
 START_ROOM = "entrance"
 GOAL_ITEM = "queen's crown"
@@ -61,6 +76,7 @@ ENEMIES = {
 }
 
 # Damage the player deals: bare hands vs. with a weapon.
+LIGHT_SOURCE = "lantern"  # item needed to see in dark rooms
 UNARMED_DAMAGE = 1
 WEAPON = "old sword"
 WEAPON_DAMAGE = 3

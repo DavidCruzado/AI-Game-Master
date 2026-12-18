@@ -57,9 +57,9 @@ def enemies_in_room(state):
 
 
 def visible_items(state):
-    """Return items the player can see here (none in a dark room without a lantern)."""
+    """Return items the player can see here (none in a dark room without a light source)."""
     room = state.rooms[state.room]
-    if room["dark"] and "lantern" not in state.inventory:
+    if room["dark"] and world.LIGHT_SOURCE not in state.inventory:
         return []
     return list(room["items"])
 
@@ -68,7 +68,7 @@ def describe_room(state):
     """Return a plain-text description of the current room built from the real state."""
     room = state.rooms[state.room]
     parts = [f"{room['name']}: {room['description']}"]
-    if room["dark"] and "lantern" not in state.inventory:
+    if room["dark"] and world.LIGHT_SOURCE not in state.inventory:
         parts.append("It is too dark to see anything here.")
     items = visible_items(state)
     if items:
@@ -115,7 +115,7 @@ def do_take(state, target):
     room = state.rooms[state.room]
     item = _match(target, visible_items(state))
     if not item:
-        if room["dark"] and "lantern" not in state.inventory and _match(target, room["items"]):
+        if room["dark"] and world.LIGHT_SOURCE not in state.inventory and _match(target, room["items"]):
             return fact(False, "It is too dark to find anything here.", "take", target)
         return fact(False, f"There is no '{target}' here to take.", "take", target)
     room["items"].remove(item)

@@ -6,15 +6,10 @@ import time
 
 import gradio as gr
 
-from game import ai_parser, engine, narrator
+from game import ai_parser, engine, narrator, world
 
 MAX_INPUT_CHARS = 300
 LOG_FILE = os.path.join("logs", "turns.jsonl")
-INTRO = ("You stand before the Queen's crypt, the last place the lost treasure was ever seen. "
-         "Type what you want to do, in your own words.")
-EXPOSITION = ("*You are a treasure hunter, drawn to a rain-soaked crypt by the legend of the Queen's "
-              "lost treasure: a crown said to rest somewhere in the vault below. Many have tried to "
-              "claim it. None came back alive. Will you be the one to find it?*")
 HOW_TO_PLAY = """### How to play
 Type in your own words. The Game Master understands things like:
 - **Look around**: *"what's here?"*, *"look"*
@@ -41,7 +36,7 @@ def log_turn(record):
 def start_game():
     """Create a new game and return the initial UI values."""
     state = engine.new_game()
-    opening = INTRO + "\n\n" + engine.describe_room(state)
+    opening = world.STORY_INTRO + "\n\n" + engine.describe_room(state)
     chat = [{"role": "assistant", "content": opening}]
     return state, [opening], chat, engine.status_panel(state), "", "", engine.journal_text(state)
 
@@ -62,9 +57,9 @@ def take_turn(player_text, state, history, chat):
         actions, facts, parser_source, narrator_source = [], [], "error", "error"
 
     if state.status == "won":
-        story += "\n\n🏆 **You won!** Press *New game* to play again."
+        story += "\n\n**You won!** Press *New game* to play again."
     elif state.status == "lost":
-        story += "\n\n💀 **Game over.** Press *New game* to try again."
+        story += "\n\n**Game over.** Press *New game* to try again."
 
     history = history + [f"Player: {player_text}", f"GM: {story}"]
     chat = chat + [{"role": "user", "content": player_text}, {"role": "assistant", "content": story}]
@@ -78,7 +73,7 @@ def take_turn(player_text, state, history, chat):
 def build_ui():
     """Lay out the Gradio interface and connect the events."""
     with gr.Blocks(title="AI Game Master") as demo:
-        gr.Markdown("# 🗝️ AI Game Master\n## The Lost Treasure\n" + EXPOSITION)
+        gr.Markdown(f"# AI Game Master\n## {world.STORY_TITLE}\n" + world.STORY_EXPOSITION)
         state = gr.State()
         history = gr.State([])
         with gr.Row():

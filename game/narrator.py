@@ -2,7 +2,7 @@
 
 import json
 
-from game import engine, llm
+from game import engine, llm, world
 from game.prompts import NARRATOR_SYSTEM_PROMPT
 
 HISTORY_TURNS = 4  # how many recent turns of narration the narrator sees (context window)
@@ -23,7 +23,8 @@ def narrate(player_text, facts, state, history):
         f"CURRENT STATE: {engine.status_panel(state)}"
     )
     try:
-        text, provider = llm.generate(NARRATOR_SYSTEM_PROMPT, prompt, temperature=0.8)
+        system = f"{NARRATOR_SYSTEM_PROMPT}\nSTORY: {world.STORY_TITLE}. {world.STORY_PREMISE}"
+        text, provider = llm.generate(system, prompt, temperature=0.8)
         return text, provider
     except llm.LLMError:
         return plain_text(facts), "plain-facts-fallback"
